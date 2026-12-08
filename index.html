@@ -1,220 +1,37 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>friendshipender · fsender</title>
-<meta name="description" content="Just a programmist instead of a programmer." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2300EEFF'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%236600FF'/%3E%3C/svg%3E" />
-<style>
-  :root{
-    --cyan:  #00EEFF;
-    --violet:#6600FF;
-    --ink:   #101526;
-    --ink-2: #3d4661;
-    --paper: #edf3fb;
-    --card:  rgba(255,255,255,.72);
-    --line:  rgba(16,21,38,.08);
-    --mono:  ui-monospace,'JetBrains Mono','Cascadia Code',Consolas,'Courier New',monospace;
-    --sans:  system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:var(--sans);color:var(--ink);
-    background:var(--paper);
-    min-height:100vh;overflow-x:hidden;
-    position:relative;
-  }
-
-  /* ── 背景层:网格 + 双色辉光 + 扫描线 ── */
-  .bg-grid,.bg-glow,.scanline{position:fixed;inset:0;pointer-events:none}
-  .bg-grid{
-    background-image:
-      linear-gradient(rgba(0,238,255,.10) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(102,0,255,.08) 1px, transparent 1px);
-    background-size:44px 44px;
-    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
-    z-index:0;
-  }
-  .bg-glow{
-    background:
-      radial-gradient(600px 340px at 12% -8%, rgba(0,238,255,.22), transparent 60%),
-      radial-gradient(640px 360px at 88% -12%, rgba(102,0,255,.20), transparent 62%),
-      radial-gradient(520px 520px at 100% 100%, rgba(0,238,255,.10), transparent 60%),
-      radial-gradient(560px 480px at -4% 96%, rgba(102,0,255,.10), transparent 60%);
-    z-index:0;
-  }
-  .scanline{
-    background:linear-gradient(180deg, transparent, rgba(0,238,255,.05) 48%, rgba(0,238,255,.12) 50%, rgba(0,238,255,.05) 52%, transparent);
-    height:180px;width:100%;
-    animation:scan 7s linear infinite;
-    z-index:1;opacity:.6;
-  }
-  @keyframes scan{from{transform:translateY(-20vh)}to{transform:translateY(120vh)}}
-
-  /* ── 布局 ── */
-  .wrap{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 24px 60px}
-
-  /* ── 顶部状态栏 ── */
-  header{
-    position:sticky;top:0;z-index:10;
-    backdrop-filter:blur(14px) saturate(1.4);
-    -webkit-backdrop-filter:blur(14px) saturate(1.4);
-    background:rgba(255,255,255,.55);
-    border-bottom:1px solid var(--line);
-  }
-  .nav{
-    max-width:960px;margin:0 auto;padding:12px 24px;
-    display:flex;align-items:center;gap:18px;justify-content:space-between;
-    font-family:var(--mono);font-size:13px;
-  }
-  .brand{display:flex;align-items:center;gap:9px;font-weight:700}
-  .brand .dot{
-    width:9px;height:9px;border-radius:50%;background:var(--cyan);
-    box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s infinite;
-  }
-  .brand b{color:transparent;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text}
-  @keyframes pulse{0%,100%{box-shadow:0 0 6px var(--cyan)}50%{box-shadow:0 0 18px var(--cyan)}}
-  .nav nav{display:flex;gap:16px}
-  .nav a{color:var(--ink-2);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent;transition:.2s}
-  .nav a:hover{color:var(--ink);border-image:linear-gradient(90deg,var(--cyan),var(--violet)) 1;border-bottom:2px solid var(--cyan)}
-
-  /* ── Hero ── */
-  .hero{padding:72px 0 40px;text-align:left}
-  .sys{
-    font-family:var(--mono);font-size:13px;color:var(--ink-2);letter-spacing:.14em;
-    display:flex;align-items:center;gap:10px;margin-bottom:18px;
-  }
-  .sys::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
-  h1{
-    font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-.02em;font-weight:800;
-    margin-bottom:16px;
-  }
-  h1 .grad{
-    color:transparent;
-    background:linear-gradient(92deg,var(--cyan) 10%,var(--violet) 90%);
-    -webkit-background-clip:text;background-clip:text;
-  }
-  .bio{font-size:clamp(15px,2.4vw,19px);color:var(--ink-2);margin-bottom:14px}
-  .bio code{
-    font-family:var(--mono);font-size:.92em;padding:2px 8px;border-radius:6px;
-    background:rgba(0,238,255,.12);border:1px solid rgba(0,238,255,.35);color:#075a63;
-  }
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
-  .chips span{
-    font-size:12.5px;font-family:var(--mono);padding:5px 12px;border-radius:999px;color:var(--ink-2);
-    background:rgba(255,255,255,.65);border:1px solid var(--line);
-  }
-  .chips span i{font-style:normal;margin-right:6px}
-
-  /* 终端小窗 */
-  .term{
-    font-family:var(--mono);font-size:14px;color:var(--ink);
-    background:rgba(255,255,255,.66);
-    border:1px solid var(--line);border-left:3px solid var(--cyan);
-    border-radius:12px;padding:14px 18px;max-width:560px;
-    box-shadow:0 8px 30px rgba(16,21,38,.06);
-    backdrop-filter:blur(6px);
-  }
-  .term .bar{display:flex;gap:7px;margin-bottom:10px}
-  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
-  .term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
-  .term p{white-space:nowrap;overflow:hidden;border-right:2px solid var(--violet);
-    width:36ch;max-width:100%;animation:type 2.4s steps(32) .4s forwards,solid .1s 2.9s forwards}
-  @keyframes type{from{width:0}to{width:36ch}}
-  @keyframes solid{to{border-right-color:transparent}}
-
-  /* ── 卡片区 ── */
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:8px}
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);border-radius:16px;padding:22px;
-    backdrop-filter:blur(10px);
-    box-shadow:0 10px 34px rgba(16,21,38,.07);
-    position:relative;overflow:hidden;
-    transition:transform .25s, box-shadow .25s;
-  }
-  .card::before{
-    content:"";position:absolute;inset:0 0 auto 0;height:3px;
-    background:linear-gradient(90deg,var(--cyan),var(--violet));
-    opacity:.85;
-  }
-  .card:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(102,0,255,.14)}
-  .card h2{
-    font-size:14px;font-family:var(--mono);letter-spacing:.12em;color:var(--ink-2);
-    margin-bottom:16px;display:flex;align-items:center;gap:8px;
-  }
-  .card h2::after{content:"";flex:1;height:1px;background:var(--line)}
-
-  /* 徽章通用 */
-  .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .badges img{height:26px;image-rendering:auto}
-
-  /* 宽卡(.span-2) */
-  .span-2{grid-column:span 2}
-  @media (max-width:700px){
-    .span-2{grid-column:span 1}
-    .hero{padding-top:44px}
-  }
-
-  .note{margin-top:12px;font-size:12px;color:var(--ink-2);font-family:var(--mono)}
-  .note a{color:var(--violet);text-decoration:none;border-bottom:1px dashed var(--violet)}
-
-  /* 链接按钮区 */
-  .links{display:flex;flex-direction:column;gap:10px}
-  .btn{
-    display:flex;align-items:center;justify-content:space-between;text-decoration:none;
-    padding:13px 16px;border-radius:12px;color:var(--ink);
-    background:rgba(255,255,255,.6);border:1px solid var(--line);
-    font-weight:600;font-size:14.5px;transition:.2s;
-  }
-  .btn small{font-family:var(--mono);color:var(--ink-2);font-weight:400}
-  .btn:hover{border-color:transparent;box-shadow:0 0 0 1.6px var(--cyan), 0 0 22px rgba(0,238,255,.30)}
-
-  /* ── 页脚 ── */
-  footer{
-    margin-top:52px;padding-top:20px;border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:12.5px;color:var(--ink-2);
-    display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;
-  }
-  footer .swatches{display:inline-flex;gap:6px;align-items:center}
-  footer .swatches i{width:10px;height:10px;border-radius:3px;display:inline-block}
-</style>
-</head>
-<body>
-<div class="bg-glow"></div>
-<div class="bg-grid"></div>
-<div class="scanline"></div>
-
-<header>
-  <div class="nav">
-    <div class="brand"><span class="dot"></span><b>fsender</b>&nbsp;@&nbsp;pages&nbsp;:~$</div>
-    <nav>
-      <a href="https://github.com/fsender" target="_blank" rel="noopener">GitHub 主页</a>
-      <a href="https://github.com/fsender/fsender.github.io" target="_blank" rel="noopener">本站源码</a>
-    </nav>
-  </div>
-</header>
-
+---
+layout: default
+---
 <main class="wrap">
   <section class="hero">
-    <p class="sys">SYSTEM ONLINE · CYBER-LIGHT MODE · UPLINK OK</p>
-    <h1>Hi, I'm <span class="grad">friendshipender</span></h1>
-    <p class="bio">Just a <code>programmist</code> instead of a programmer.</p>
-    <div class="chips">
-      <span><i>🔭</i>硬件折腾党 · ESP32 / M5Stack / CardputerZero / OLED</span>
-      <span><i>⚡</i>自动化工具党 · 让重复劳动自己跑掉</span>
-      <span><i>🌐</i>github.com/fsender</span>
+    <div class="hero-copy">
+      <p class="sys"><span class="stack"><i></i><i></i><i></i></span>SYSTEM ONLINE · CYBER-LIGHT · CHAMFERED MODE</p>
+      <h1>Hi, I'm <span class="blue">friendshipender</span></h1>
+      <div class="pcb" aria-hidden="true"><i></i><i></i></div>
+      <p class="bio">Just a <code>programmist</code> instead of a programmer.</p>
+      <div class="chips">
+        <span><i>🔭</i>硬件折腾党 · ESP32 / M5Stack / CardputerZero / OLED</span>
+        <span><i>⚡</i>自动化工具党 · 让重复劳动自己跑掉</span>
+        <span><i>🌐</i>github.com/fsender</span>
+      </div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><em>TILE 0x01 · tty/cyber</em></div>
+        <p>$ whoami → fsender (since 2020)</p>
+      </div>
     </div>
-    <div class="term">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <p>$ whoami → fsender (since 2020)</p>
-    </div>
+
+    <aside class="mascot">
+      <div class="frame">
+        <span class="tag">HAX-1</span>
+        <img src="{{ '/assets/avatar.png' | relative_url }}" alt="HAX-1 虚拟形象:紫发少年,一只眼睁一只眼闭的坏笑特写" />
+      </div>
+      <p class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></p>
+      <p class="cap">AVATAR_UNIT · HAX-1 · 睁一只眼闭一只眼</p>
+    </aside>
   </section>
 
   <section class="grid">
     <div class="card span-2">
+      <span class="idx">BLK-01</span>
       <h2>📡 实时体征 / LIVE TELEMETRY</h2>
       <div class="badges">
         <img alt="GitHub Stats" src="https://raw.githubusercontent.com/fsender/fsender/output/badges/stats.svg" />
@@ -225,6 +42,7 @@
     </div>
 
     <div class="card span-2">
+      <span class="idx">BLK-02</span>
       <h2>🤖 AI 编程狂热者 / OPEN-SOURCE MODELS</h2>
       <div class="badges">
         <a href="https://www.deepseek.com" target="_blank" rel="noopener"><img alt="DeepSeek" src="https://img.shields.io/badge/-DeepSeek-4D6FE7?style=flat-square&logo=deepseek&logoColor=white" /></a>
@@ -238,6 +56,7 @@
     </div>
 
     <div class="card">
+      <span class="idx">BLK-03</span>
       <h2>🔗 链接 / UPLINKS</h2>
       <div class="links">
         <a class="btn" href="https://github.com/fsender" target="_blank" rel="noopener">GitHub 个人主页<small>github.com/fsender</small></a>
@@ -246,19 +65,19 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="logs">
+      <span class="idx">BLK-04</span>
       <h2>📝 博客 / LOGS</h2>
-      <p class="bio" style="margin:0 0 10px">博客文章模块已就绪,<b>暂未启用</b>。</p>
-      <p class="note" style="margin-top:4px">ARTICLES: 0 · STATUS: standby<br/>想写的时候,在仓库里加一篇 _posts 就能上线。</p>
+      {% if site.posts.size == 0 %}
+      <p class="bio" style="margin:0 0 10px">博客框架已就绪,<b>暂无文章</b>。</p>
+      <p class="note">ARTICLES: 0 · STATUS: standby · DRAFTS: 1 (hello-hax1)<br/>想写的时候,把 _drafts 里的草稿移到 _posts 即上线。</p>
+      {% else %}
+      <ul class="posts">
+        {% for post in site.posts %}
+        <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
     </div>
   </section>
-
-  <footer>
-    <span>© 2026 friendshipender · powered by GitHub Pages</span>
-    <span class="swatches">
-      COLOR&nbsp;LANG&nbsp;<i style="background:#00EEFF"></i><i style="background:#6600FF"></i>&nbsp;#00EEFF × #6600FF
-    </span>
-  </footer>
 </main>
-</body>
-</html>
